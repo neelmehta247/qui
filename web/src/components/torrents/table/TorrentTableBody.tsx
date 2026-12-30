@@ -427,6 +427,7 @@ export const TorrentTableBody = memo(function TorrentTableBody({
                 hiddenCopyProblem={copyGroup.hiddenProblem}
                 hiddenCopyTicks={copyGroup.hiddenTicks}
                 sortedTorrent={copyGroup.sortedTorrent}
+                groupTotals={copyGroup.totals}
                 sortedColumnId={copyGroup.sortedTorrent ? sortedColumnId : undefined}
                 nestedCopy={copyGroup.nestedCopy}
                 onToggleCopyGroup={toggleGroup}

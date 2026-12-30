@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+import { isCopyGroupTotal } from "@/lib/copy-group-totals"
 import type { CopyProblem } from "@/lib/torrent-table/row-display"
 import type { CrossInstanceTorrent, Torrent } from "@/types"
 
@@ -89,7 +90,7 @@ export function countTickedCopies<T extends Torrent>(rows: T[], isTicked: (row: 
 }
 
 export function withSortedField<T extends Torrent>(top: T, firstSorted: T | undefined, sortedField: string | undefined): T {
-  return firstSorted && sortedField && sortedField in top ? { ...top, [sortedField]: firstSorted[sortedField as keyof T] } : top
+  return firstSorted && sortedField && sortedField in top && !isCopyGroupTotal(sortedField) ? { ...top, [sortedField]: firstSorted[sortedField as keyof T] } : top
 }
 
 const COPY_PROBLEMS: readonly CopyProblem[] = ["missingFiles", "error", "unregistered", "tracker_error", "tracker_down"]
@@ -107,9 +108,9 @@ function worstProblem(rows: Pick<Torrent, "state" | "tracker_health">[]): CopyPr
 
 interface CopyGroupSummary<T extends Torrent> {
   top: T
-  size: number
   hiddenProblem?: CopyProblem
   firstSorted: T
+  members: T[]
 }
 
 export function summarizeCopyGroups<T extends Torrent>(rows: T[]): Map<string, CopyGroupSummary<T>> {
@@ -121,9 +122,9 @@ export function summarizeCopyGroups<T extends Torrent>(rows: T[]): Map<string, C
       ((member as Partial<CrossInstanceTorrent>).instanceId ?? sorted.instance_id) === sorted.instance_id)
     summaries.set(id, {
       top,
-      size: members.length,
       hiddenProblem: worstProblem(members.filter(member => member !== top)),
       firstSorted: firstSorted || top,
+      members,
     })
   }
   return summaries

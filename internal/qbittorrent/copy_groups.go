@@ -334,6 +334,7 @@ type copyGroupLayout struct {
 	starts []int
 	ids    []uint64
 	first  []int
+	slots  []int
 }
 
 func collapseCopyGroups(n int, groupID func(i int) (uint64, bool), compare func(a, b int) int) *copyGroupLayout {
@@ -409,8 +410,12 @@ func (l *copyGroupLayout) page(offset, limit int, member func(i int) CopyGroupMe
 	if start == stop {
 		return nil, false
 	}
-	rows := make([]copyGroupPageRow, 0, l.end(stop-1)-l.starts[start])
-	for slot := start; slot < stop; slot++ {
+	rows := make([]copyGroupPageRow, 0, stop-start)
+	for position := start; position < stop; position++ {
+		slot := position
+		if l.slots != nil {
+			slot = l.slots[position]
+		}
 		members := l.order[l.starts[slot]:l.end(slot)]
 		if len(members) == 1 {
 			rows = append(rows, copyGroupPageRow{row: members[0]})
@@ -427,22 +432,24 @@ func (l *copyGroupLayout) page(offset, limit int, member func(i int) CopyGroupMe
 	return rows, stop < len(l.starts)
 }
 
-func collapseInstanceTorrents(rows []*qbt.Torrent, instanceID int, groups *CopyGroups, offset, limit int) ([]copyGroupPageRow, bool) {
+func collapseInstanceTorrents(rows []*qbt.Torrent, instanceID int, groups *CopyGroups, view *TorrentListView) ([]copyGroupPageRow, bool) {
 	layout := collapseCopyGroups(len(rows),
 		func(i int) (uint64, bool) { return groups.GroupID(instanceID, rows[i].Hash) },
 		func(a, b int) int { return CompareRepresentative(instanceID, rows[a], instanceID, rows[b]) })
-	return layout.page(offset, limit, func(i int) CopyGroupMember {
+	sortCopyGroupsByTotal(layout, func(i int) *qbt.Torrent { return rows[i] }, view.Sort, view.Order == "desc", view.HidesHash)
+	return layout.page(view.Offset, view.Limit, func(i int) CopyGroupMember {
 		return CopyGroupMember{InstanceID: instanceID, Hash: rows[i].Hash}
 	})
 }
 
-func collapseCrossInstanceTorrents(rows []CrossInstanceTorrentView, groups *CopyGroups, offset, limit int) ([]CrossInstanceTorrentView, bool) {
+func collapseCrossInstanceTorrents(rows []CrossInstanceTorrentView, groups *CopyGroups, view *TorrentListView) ([]CrossInstanceTorrentView, bool) {
 	layout := collapseCopyGroups(len(rows),
 		func(i int) (uint64, bool) { return groups.GroupID(rows[i].InstanceID, rows[i].Hash) },
 		func(a, b int) int {
 			return CompareRepresentative(rows[a].InstanceID, rows[a].Torrent, rows[b].InstanceID, rows[b].Torrent)
 		})
-	grouped, hasMore := layout.page(offset, limit, func(i int) CopyGroupMember {
+	sortCopyGroupsByTotal(layout, func(i int) *qbt.Torrent { return rows[i].Torrent }, view.Sort, view.Order == "desc", view.HidesHash)
+	grouped, hasMore := layout.page(view.Offset, view.Limit, func(i int) CopyGroupMember {
 		return CopyGroupMember{InstanceID: rows[i].InstanceID, Hash: rows[i].Hash}
 	})
 	out := make([]CrossInstanceTorrentView, len(grouped))

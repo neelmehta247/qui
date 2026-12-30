@@ -6,6 +6,7 @@
 import type { SpeedUnit } from "@/lib/speedUnits"
 import { getBackendSortField } from "@/lib/torrent-table/backend-sort-field"
 import { themeArea } from "@/lib/theme-areas"
+import { isCopyGroupTotal } from "@/lib/copy-group-totals"
 import { withSortedField } from "@/lib/copy-groups"
 import type { IncognitoView } from "@/lib/incognito"
 import { getCopyGroupAccentClass, getRowBackgroundClass, type CopyProblem } from "@/lib/torrent-table/row-display"
@@ -69,6 +70,7 @@ export interface TorrentTableRowProps {
   hiddenCopyProblem?: CopyProblem
   hiddenCopyTicks?: number
   sortedTorrent?: Torrent
+  groupTotals?: Torrent
   sortedColumnId?: string
   nestedCopy?: boolean
   onToggleCopyGroup: (id: string) => void
@@ -118,6 +120,7 @@ export const TorrentTableRow = memo(function TorrentTableRow({
   hiddenCopyProblem,
   hiddenCopyTicks = 0,
   sortedTorrent,
+  groupTotals,
   sortedColumnId,
   nestedCopy = false,
   onToggleCopyGroup,
@@ -153,7 +156,7 @@ export const TorrentTableRow = memo(function TorrentTableRow({
   const groupAccent = (copyGroupOpen || nestedCopy) ? getCopyGroupAccentClass(copyGroupOpen) : ""
 
   if (desktopViewMode === "compact") {
-    const displayTorrent = withSortedField(torrent, sortedTorrent, sortedColumnId && getBackendSortField(sortedColumnId))
+    const displayTorrent = withSortedField(groupTotals ?? torrent, sortedTorrent, sortedColumnId && getBackendSortField(sortedColumnId))
     return (
       <CompactRow
         ref={rowRef}
@@ -196,6 +199,7 @@ export const TorrentTableRow = memo(function TorrentTableRow({
   const bgClass = getRowBackgroundClass(isRowSelected, isSelected, virtualIndex)
   const rowClassName = `flex cursor-pointer hover:bg-accent/40${bgClass ? ` ${bgClass}` : ""}${groupAccent ? ` ${groupAccent}` : ""}`
   const visibleColumns = preparedLayout.columns
+  const swapsSortedCell = sortedTorrent && sortedColumnId && !isCopyGroupTotal(getBackendSortField(sortedColumnId))
 
   return (
     <div
@@ -223,7 +227,7 @@ export const TorrentTableRow = memo(function TorrentTableRow({
       )}
       {visibleColumns.map(col => {
         const colId = col.id
-        const cellTorrent = sortedTorrent && colId === sortedColumnId ? sortedTorrent : torrent
+        const cellTorrent = swapsSortedCell && colId === sortedColumnId ? sortedTorrent : groupTotals ?? torrent
         return (
           <div
             key={colId}

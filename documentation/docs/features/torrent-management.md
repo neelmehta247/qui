@@ -243,6 +243,15 @@ Two torrents are copies when qui matches them as cross-seeds and their files hav
 
 Each group starts closed. The top row is the oldest copy, and a badge such as **+2** gives the number of hidden copies. A warning icon on the badge tells you that a hidden copy has a problem. The color of the badge shows the worst problem of the hidden copies. Red means that a copy has missing files, has an error, or is unregistered. Purple means a tracker error. Yellow means that the tracker of a copy is down. Click or tap the badge to open or close one group.
 
+A closed group shows one value for all of its copies in these columns, and a sort on such a column uses the same value:
+
+- **Downloaded**, **Uploaded**, their session columns, the speeds, **Seeds**, **Peers**, and **Popularity** show the sum of the copies. A torrent that is on two instances counts one time in the number of seeds and peers in the swarm.
+- **Ratio** shows the total upload divided by the total download. If the copies downloaded almost nothing, qui divides by the size of the completed data, as qBittorrent does.
+- **Last Activity** shows the latest value. **Time Active** and **Seeding Time** show the longest value.
+- **Category** and **Tags** list each category or tag of the copies one time, in alphabetical order.
+
+Every other column, such as **Size**, **Status**, and **Added On**, shows the value of the oldest copy. If you sort by such a column, it shows the value of the copy that sorts first. When you open a group, each row shows its own values.
+
 Grouping changes only how the list looks:
 
 - Filters and the search apply to torrents before qui groups them. A group holds only the copies that match.

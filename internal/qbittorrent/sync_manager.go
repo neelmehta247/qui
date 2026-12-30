@@ -1400,7 +1400,7 @@ func (sm *SyncManager) listInstanceTorrents(ctx context.Context, view *TorrentLi
 		groups := sm.copyGroups.Load()
 		copyGroupsReady = new(sm.copyGroupsReady(ctx, groups, []int{instanceID}))
 		if *copyGroupsReady && !view.NoRows {
-			groupedRows, hasMore = collapseInstanceTorrents(filteredTorrents, instanceID, groups, view.Offset, view.Limit)
+			groupedRows, hasMore = collapseInstanceTorrents(filteredTorrents, instanceID, groups, view)
 			paginatedTorrents = nil
 		}
 	}
@@ -1727,7 +1727,7 @@ func (sm *SyncManager) listUnifiedTorrents(ctx context.Context, view *TorrentLis
 		groups := sm.copyGroups.Load()
 		copyGroupsReady = new(sm.copyGroupsReady(ctx, groups, requestInstanceIDs))
 		if *copyGroupsReady {
-			paginatedTorrents, hasMore = collapseCrossInstanceTorrents(allTorrents, groups, offset, limit)
+			paginatedTorrents, hasMore = collapseCrossInstanceTorrents(allTorrents, groups, view)
 		}
 	}
 	if len(paginatedTorrents) < totalCount {

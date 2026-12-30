@@ -3,6 +3,7 @@
  * SPDX-License-Identifier: GPL-2.0-or-later
  */
 
+import { copyGroupTotals } from "@/lib/copy-group-totals"
 import { countTickedCopies, summarizeCopyGroups, type CopyGroupExpansion } from "@/lib/copy-groups"
 import type { CopyProblem } from "@/lib/torrent-table/row-display"
 import type { TorrentSelectionState } from "@/lib/torrent-selection"
@@ -16,6 +17,7 @@ export interface CopyGroupRow<T extends Torrent> {
   hiddenProblem?: CopyProblem
   hiddenTicks: number
   sortedTorrent?: T
+  totals?: Torrent
   nestedCopy: boolean
 }
 
@@ -41,7 +43,7 @@ export function useCopyGroupRows<T extends Torrent>({ rows, expansion, selection
   const describeRow = useCallback((row: T): CopyGroupRow<T> => {
     const id = row.copy_group?.id
     const group = id === undefined ? undefined : groups.get(id)
-    if (id === undefined || group === undefined || group.size < 2) {
+    if (id === undefined || group === undefined || group.members.length < 2) {
       return PLAIN_ROW
     }
     if (group.top !== row) {
@@ -51,10 +53,11 @@ export function useCopyGroupRows<T extends Torrent>({ rows, expansion, selection
     return {
       groupId: id,
       open,
-      copies: group.size - 1,
+      copies: group.members.length - 1,
       hiddenProblem: open ? undefined : group.hiddenProblem,
       hiddenTicks: open ? 0 : tickedCopies.get(id) ?? 0,
       sortedTorrent: !open && group.firstSorted !== row ? group.firstSorted : undefined,
+      totals: open ? undefined : copyGroupTotals(row, group.members),
       nestedCopy: false,
     }
   }, [groups, tickedCopies, expansion])
