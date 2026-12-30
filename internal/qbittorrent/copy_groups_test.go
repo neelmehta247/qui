@@ -164,15 +164,15 @@ func TestGroupCopiesInstanceView(t *testing.T) {
 		wantHasMore   bool
 	}{
 		{
-			name:      "descending sort places a group at its first-sorted member",
+			name:      "descending sort places a group at the total of its copies",
 			order:     "desc",
 			want:      []string{"a1 00000000000000aa first=a/b1", "b1 00000000000000aa", "c1 00000000000000aa", "d1", "e1 00000000000000bb first=a/f1", "f1 00000000000000bb"},
 			wantTotal: 6,
 		},
 		{
-			name:      "ascending sort places a group at its first-sorted member",
+			name:      "ascending sort places a group at the total of its copies",
 			order:     "asc",
-			want:      []string{"e1 00000000000000bb first=a/e1", "f1 00000000000000bb", "a1 00000000000000aa first=a/c1", "c1 00000000000000aa", "b1 00000000000000aa", "d1"},
+			want:      []string{"e1 00000000000000bb first=a/e1", "f1 00000000000000bb", "d1", "a1 00000000000000aa first=a/c1", "c1 00000000000000aa", "b1 00000000000000aa"},
 			wantTotal: 6,
 		},
 		{

@@ -175,7 +175,7 @@ func (sm *SyncManager) torrentOrder(rows []*qbt.Torrent, health func(int) Tracke
 			return compareHashThenTie(rows, a, b, hidesHash, tie)
 		}
 	case "last_activity":
-		return timestampOrder(rows, desc, hidesHash, tie, partial, func(t *qbt.Torrent) int64 { return t.LastActivity / 60 })
+		return timestampOrder(rows, desc, hidesHash, tie, partial, lastActivityMinute)
 	case "added_on":
 		return timestampOrder(rows, desc, hidesHash, tie, partial, func(t *qbt.Torrent) int64 { return t.AddedOn })
 	case "completion_on":
@@ -524,6 +524,8 @@ func (sm *SyncManager) addTrackerCandidate(key *trackerSortKey, candidate string
 	key.domain = info.domain
 	key.displayName = info.displayName
 }
+
+func lastActivityMinute(t *qbt.Torrent) int64 { return t.LastActivity / 60 }
 
 func timestampOrder(rows []*qbt.Torrent, desc, hidesHash bool, tie func(a, b int) int, partial bool, timestamp func(*qbt.Torrent) int64) func(a, b int) int {
 	if partial {

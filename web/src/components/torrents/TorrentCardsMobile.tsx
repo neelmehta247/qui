@@ -270,6 +270,7 @@ function areCopyGroupsEqual(prev: CopyGroupRow<Torrent>, next: CopyGroupRow<Torr
     prev.hiddenProblem === next.hiddenProblem &&
     prev.hiddenTicks === next.hiddenTicks &&
     prev.sortedTorrent === next.sortedTorrent &&
+    prev.totals === next.totals &&
     prev.nestedCopy === next.nestedCopy
   )
 }
@@ -335,8 +336,8 @@ const SwipeableCard = memo(function SwipeableCard({
 }: SwipeableCardProps) {
   const { t } = useTranslation("torrents")
   const torrent = useMemo(
-    () => withSortedField(cardTorrent, copyGroup.sortedTorrent, sortedField),
-    [cardTorrent, copyGroup.sortedTorrent, sortedField]
+    () => withSortedField(copyGroup.totals ?? cardTorrent, copyGroup.sortedTorrent, sortedField),
+    [cardTorrent, copyGroup.totals, copyGroup.sortedTorrent, sortedField]
   )
 
   const [longPressTimer, setLongPressTimer] = useState<number | null>(null)
